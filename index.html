@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEET Smart Planner 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{margin:0;font-family:Segoe UI,sans-serif;background:linear-gradient(135deg,#1abc9c,#16a085);min-height:100vh}
+h1{text-align:center;color:#fff;padding:20px;margin:0}
+.container{background:#fff;max-width:1100px;margin:20px auto;padding:30px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.2)}
+.hidden{display:none}
+.subject-buttons{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.subject-buttons button{flex:1;min-width:200px;padding:25px;font-size:20px;position:relative;border:3px solid transparent}
+.subject-buttons button.visited{border-color:#ff9800;opacity:0.8}
+.subject-buttons button.completed{border-color:#27ae60}
+.subject-buttons button .badge{position:absolute;top:5px;right:5px;color:white;border-radius:50%;width:32px;height:32px;font-size:18px;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.chapter{border:2px solid #eee;border-radius:12px;padding:15px;margin-bottom:12px;transition:all 0.3s}
+.chapter:hover{border-color:#1abc9c;box-shadow:0 2px 8px rgba(26,188,156,0.2)}
+.chapter-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chapter b{font-size:16px}
+.avg{color:#666;font-size:14px}
+.rating-container{display:flex;align-items:center;gap:15px;margin-top:10px}
+.rating-container input[type="range"]{flex:1}
+.rating-value{font-weight:bold;color:#1abc9c;min-width:120px;text-align:center;font-size:16px}
+button{padding:12px 24px;border:none;border-radius:10px;background:#1abc9c;color:white;font-size:16px;cursor:pointer;transition:all 0.3s}
+button:hover{background:#16a085;transform:translateY(-2px);box-shadow:0 4px 12px rgba(26,188,156,0.4)}
+.button-group{display:flex;gap:15px;margin-top:20px}
+.button-group button{flex:1}
+.summary{background:#e8f8f5;padding:20px;border-radius:12px;margin-bottom:20px;border-left:4px solid #1abc9c}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:10px}
+.summary-item{background:white;padding:15px;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,0.1)}
+.summary-item strong{color:#1abc9c;font-size:24px;display:block;margin-top:5px}
+.input-group{margin-bottom:20px}
+.input-group label{display:block;margin-bottom:8px;font-weight:600;color:#333}
+.input-group input{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px;box-sizing:border-box}
+.input-group input:focus{outline:none;border-color:#1abc9c}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:12px 8px;text-align:left}
+th{background:#1abc9c;color:white;font-weight:600}
+tr:nth-child(even){background:#f9f9f9}
+tr:hover{background:#e8f8f5}
+.progress-bar{width:100%;height:8px;background:#e0e0e0;border-radius:4px;margin-top:10px;overflow:hidden}
+.progress-fill{height:100%;background:#1abc9c;transition:width 0.3s}
+</style>
+</head>
+<body>
+<h1>🩺 NEET Smart Planner 2026</h1>
+<div class="container" id="step1">
+<h2>Select Subject to Review</h2>
+<div class="summary">
+<p>Rate each chapter based on your current understanding</p>
+<div class="progress-bar"><div class="progress-fill" id="overallProgress" style="width:0%"></div></div>
+<p style="margin-top:10px;text-align:center" id="progressText">0/3 subjects completed</p>
+</div>
+<div class="subject-buttons">
+<button onclick="openSubject('Physics')" id="physBtn">Physics<span class="badge hidden" id="physBadge">✓</span></button>
+<button onclick="openSubject('Chemistry')" id="chemBtn">Chemistry<span class="badge hidden" id="chemBadge">✓</span></button>
+<button onclick="openSubject('Biology')" id="bioBtn">Biology<span class="badge hidden" id="bioBadge">✓</span></button>
+</div>
+<div class="button-group" style="margin-top:30px">
+<button onclick="goToExamDetails()" id="proceedBtn" disabled style="background:#ccc">Proceed to Exam Details</button>
+</div>
+</div>
+<div class="container hidden" id="step2">
+<h2 id="subjectTitle"></h2>
+<div id="chapterList"></div>
+<div class="button-group">
+<button onclick="backHome()">Back</button>
+<button onclick="saveAndNext()">Save & Continue</button>
+</div>
+</div>
+<div class="container hidden" id="step3">
+<h2>Exam Details</h2>
+<div class="input-group">
+<label>Exam Date:</label>
+<input type="date" id="examDate" onchange="updateDateDisplay()">
+<p style="color:#666;font-size:14px;margin-top:8px" id="dateDisplay"></p>
+</div>
+<div class="input-group">
+<label>Daily Study Hours Available:</label>
+<input type="number" id="dailyHours" value="6" min="1" max="16">
+</div>
+<div class="button-group">
+<button onclick="backToSubjects()">Back</button>
+<button onclick="generatePlan()">Generate Smart Plan 🚀</button>
+</div>
+</div>
+<div class="container hidden" id="step4">
+<h2>Your Date-Wise Study Schedule</h2>
+<div class="summary" id="summaryBox"></div>
+<div id="output"></div>
+<div class="button-group">
+<button onclick="backToExam()">Edit Details</button>
+<button onclick="downloadPDF()">Download PDF 📄</button>
+<button onclick="resetAll()" style="background:#e74c3c">Start Over</button>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const physics=[{sub:"Physics",name:"Physical World",marks:2},{sub:"Physics",name:"Units and Measurements",marks:3},{sub:"Physics",name:"Motion in a Straight Line",marks:3},{sub:"Physics",name:"Motion in a Plane",marks:4},{sub:"Physics",name:"Laws of Motion",marks:4},{sub:"Physics",name:"Work, Energy and Power",marks:4},{sub:"Physics",name:"System of Particles and Rotational Motion",marks:4},{sub:"Physics",name:"Gravitation",marks:3},{sub:"Physics",name:"Mechanical Properties of Solids",marks:3},{sub:"Physics",name:"Mechanical Properties of Fluids",marks:4},{sub:"Physics",name:"Thermal Properties of Matter",marks:3},{sub:"Physics",name:"Thermodynamics",marks:4},{sub:"Physics",name:"Kinetic Theory",marks:2},{sub:"Physics",name:"Oscillations",marks:3},{sub:"Physics",name:"Waves",marks:4},{sub:"Physics",name:"Electric Charges and Fields",marks:4},{sub:"Physics",name:"Electrostatic Potential and Capacitance",marks:4},{sub:"Physics",name:"Current Electricity",marks:5},{sub:"Physics",name:"Moving Charges and Magnetism",marks:4},{sub:"Physics",name:"Magnetism and Matter",marks:2},{sub:"Physics",name:"Electromagnetic Induction",marks:4},{sub:"Physics",name:"Alternating Current",marks:3},{sub:"Physics",name:"Electromagnetic Waves",marks:2},{sub:"Physics",name:"Ray Optics and Optical Instruments",marks:4},{sub:"Physics",name:"Wave Optics",marks:3},{sub:"Physics",name:"Dual Nature of Radiation and Matter",marks:3},{sub:"Physics",name:"Atoms",marks:2},{sub:"Physics",name:"Nuclei",marks:3},{sub:"Physics",name:"Semiconductor Electronics",marks:4},{sub:"Physics",name:"Communication Systems",marks:2}];
+const chemistry=[{sub:"Chemistry",name:"Some Basic Concepts of Chemistry",marks:3},{sub:"Chemistry",name:"Structure of Atom",marks:4},{sub:"Chemistry",name:"Classification of Elements and Periodicity in Properties",marks:3},{sub:"Chemistry",name:"Chemical Bonding and Molecular Structure",marks:5},{sub:"Chemistry",name:"States of Matter: Gases and Liquids",marks:2},{sub:"Chemistry",name:"Chemical Thermodynamics",marks:4},{sub:"Chemistry",name:"Equilibrium",marks:5},{sub:"Chemistry",name:"Redox Reactions",marks:3},{sub:"Chemistry",name:"Hydrogen",marks:2},{sub:"Chemistry",name:"The s-Block Elements",marks:3},{sub:"Chemistry",name:"The p-Block Elements",marks:6},{sub:"Chemistry",name:"Organic Chemistry - Some Basic Principles and Techniques",marks:4},{sub:"Chemistry",name:"Hydrocarbons",marks:5},{sub:"Chemistry",name:"Environmental Chemistry",marks:2},{sub:"Chemistry",name:"Solid State",marks:3},{sub:"Chemistry",name:"Solutions",marks:4},{sub:"Chemistry",name:"Electrochemistry",marks:4},{sub:"Chemistry",name:"Chemical Kinetics",marks:4},{sub:"Chemistry",name:"Surface Chemistry",marks:3},{sub:"Chemistry",name:"General Principles and Processes of Isolation of Elements",marks:2},{sub:"Chemistry",name:"The d- and f-Block Elements",marks:4},{sub:"Chemistry",name:"Coordination Compounds",marks:4},{sub:"Chemistry",name:"Haloalkanes and Haloarenes",marks:3},{sub:"Chemistry",name:"Alcohols, Phenols and Ethers",marks:4},{sub:"Chemistry",name:"Aldehydes, Ketones and Carboxylic Acids",marks:5},{sub:"Chemistry",name:"Amines",marks:3},{sub:"Chemistry",name:"Biomolecules",marks:4},{sub:"Chemistry",name:"Polymers",marks:3},{sub:"Chemistry",name:"Chemistry in Everyday Life",marks:2}];
+const biology=[{sub:"Biology",name:"The Living World",marks:2},{sub:"Biology",name:"Biological Classification",marks:3},{sub:"Biology",name:"Plant Kingdom",marks:4},{sub:"Biology",name:"Animal Kingdom",marks:5},{sub:"Biology",name:"Morphology of Flowering Plants",marks:3},{sub:"Biology",name:"Anatomy of Flowering Plants",marks:4},{sub:"Biology",name:"Structural Organisation in Animals",marks:3},{sub:"Biology",name:"Cell: The Unit of Life",marks:5},{sub:"Biology",name:"Biomolecules",marks:4},{sub:"Biology",name:"Cell Cycle and Cell Division",marks:4},{sub:"Biology",name:"Transport in Plants",marks:3},{sub:"Biology",name:"Mineral Nutrition",marks:3},{sub:"Biology",name:"Photosynthesis in Higher Plants",marks:5},{sub:"Biology",name:"Respiration in Plants",marks:4},{sub:"Biology",name:"Plant Growth and Development",marks:3},{sub:"Biology",name:"Digestion and Absorption",marks:3},{sub:"Biology",name:"Breathing and Exchange of Gases",marks:3},{sub:"Biology",name:"Body Fluids and Circulation",marks:4},{sub:"Biology",name:"Excretory Products and their Elimination",marks:3},{sub:"Biology",name:"Locomotion and Movement",marks:3},{sub:"Biology",name:"Neural Control and Coordination",marks:5},{sub:"Biology",name:"Chemical Coordination and Integration",marks:4},{sub:"Biology",name:"Reproduction in Organisms",marks:3},{sub:"Biology",name:"Sexual Reproduction in Flowering Plants",marks:5},{sub:"Biology",name:"Human Reproduction",marks:5},{sub:"Biology",name:"Reproductive Health",marks:3},{sub:"Biology",name:"Principles of Inheritance and Variation",marks:6},{sub:"Biology",name:"Molecular Basis of Inheritance",marks:6},{sub:"Biology",name:"Evolution",marks:4},{sub:"Biology",name:"Human Health and Disease",marks:5},{sub:"Biology",name:"Strategies for Enhancement in Food Production",marks:3},{sub:"Biology",name:"Microbes in Human Welfare",marks:4},{sub:"Biology",name:"Biotechnology: Principles and Processes",marks:4},{sub:"Biology",name:"Biotechnology and its Applications",marks:4},{sub:"Biology",name:"Organisms and Populations",marks:4},{sub:"Biology",name:"Ecosystem",marks:4},{sub:"Biology",name:"Biodiversity and Conservation",marks:4},{sub:"Biology",name:"Environmental Issues",marks:3}];
+const syllabus=[...physics,...chemistry,...biology];
+const subjectMap={Physics:physics,Chemistry:chemistry,Biology:biology};
+const ratingLabels=['','Lowest','Low','Mid Low','Mid','Mid High','High','Highest'];
+let ratings={},currentSubject=null,studyPlan=[],completedSubjects={},visitedSubjects={};
+function getRatingLabel(v){return ratingLabels[v]||''}
+function formatHours(h){const hr=Math.floor(h),m=Math.round((h-hr)*60);return hr>0&&m>0?hr+"h "+m+"min":hr>0?hr+"h":m+"min"}
+function loadData(){const s=localStorage.getItem('neetRatings');if(s)ratings=JSON.parse(s);const c=localStorage.getItem('neetCompleted');if(c)completedSubjects=JSON.parse(c);const v=localStorage.getItem('neetVisited');if(v)visitedSubjects=JSON.parse(v);updateProgress()}
+function saveData(){localStorage.setItem('neetRatings',JSON.stringify(ratings));localStorage.setItem('neetCompleted',JSON.stringify(completedSubjects));localStorage.setItem('neetVisited',JSON.stringify(visitedSubjects))}
+function updateProgress(){let c=0;const pb=document.getElementById('physBtn'),cb=document.getElementById('chemBtn'),bb=document.getElementById('bioBtn');if(pb)pb.className='';if(cb)cb.className='';if(bb)bb.className='';if(completedSubjects.Physics){c++;if(pb)pb.classList.add('completed');document.getElementById('physBadge').classList.remove('hidden');document.getElementById('physBadge').style.background='#27ae60';document.getElementById('physBadge').innerHTML='✓'}else if(visitedSubjects.Physics){if(pb)pb.classList.add('visited');document.getElementById('physBadge').classList.remove('hidden');document.getElementById('physBadge').style.background='#ff9800';document.getElementById('physBadge').innerHTML='!'}else{document.getElementById('physBadge').classList.add('hidden')}if(completedSubjects.Chemistry){c++;if(cb)cb.classList.add('completed');document.getElementById('chemBadge').classList.remove('hidden');document.getElementById('chemBadge').style.background='#27ae60';document.getElementById('chemBadge').innerHTML='✓'}else if(visitedSubjects.Chemistry){if(cb)cb.classList.add('visited');document.getElementById('chemBadge').classList.remove('hidden');document.getElementById('chemBadge').style.background='#ff9800';document.getElementById('chemBadge').innerHTML='!'}else{document.getElementById('chemBadge').classList.add('hidden')}if(completedSubjects.Biology){c++;if(bb)bb.classList.add('completed');document.getElementById('bioBadge').classList.remove('hidden');document.getElementById('bioBadge').style.background='#27ae60';document.getElementById('bioBadge').innerHTML='✓'}else if(visitedSubjects.Biology){if(bb)bb.classList.add('visited');document.getElementById('bioBadge').classList.remove('hidden');document.getElementById('bioBadge').style.background='#ff9800';document.getElementById('bioBadge').innerHTML='!'}else{document.getElementById('bioBadge').classList.add('hidden')}const p=(c/3)*100;document.getElementById('overallProgress').style.width=p+'%';document.getElementById('progressText').innerText=c+'/3 subjects completed';const btn=document.getElementById('proceedBtn');if(c===3){btn.disabled=false;btn.style.background='#1abc9c'}else{btn.disabled=true;btn.style.background='#ccc'}}
+function openSubject(s){currentSubject=s;if(!ratings[s])ratings[s]={};visitedSubjects[s]=true;saveData();updateProgress();document.getElementById("step1").classList.add("hidden");document.getElementById("step2").classList.remove("hidden");document.getElementById("subjectTitle").innerText=s+" - Rate Your Understanding";let h="";subjectMap[s].forEach(function(c){let v=ratings[s][c.name]||4;const id=(s+"_"+c.name).replace(/[^a-zA-Z0-9]/g,'_');h+='<div class="chapter"><div class="chapter-header"><b>'+c.name+'</b><span class="avg">NEET Weightage: '+c.marks+' marks</span></div><div class="rating-container"><input type="range" min="1" max="7" value="'+v+'" id="'+id+'" oninput="updateRating(\''+s+'\',\''+c.name+'\',\''+id+'\')"><span class="rating-value" id="'+id+'_val">'+getRatingLabel(v)+'</span></div></div>'});document.getElementById("chapterList").innerHTML=h}
+function updateRating(s,n,id){const v=document.getElementById(id).value;document.getElementById(id+'_val').innerText=getRatingLabel(parseInt(v));ratings[s][n]=parseInt(v)}
+function backHome(){document.getElementById("step2").classList.add("hidden");document.getElementById("step1").classList.remove("hidden")}
+function saveAndNext(){completedSubjects[currentSubject]=true;saveData();updateProgress();backHome()}
+function goToExamDetails(){document.getElementById("step1").classList.add("hidden");document.getElementById("step3").classList.remove("hidden");const t=new Date(),tm=new Date(t);tm.setDate(tm.getDate()+1);const ts=tm.toISOString().split('T')[0];document.getElementById("examDate").min=ts;document.getElementById("examDate").value="";document.getElementById("dateDisplay").innerHTML="Please select your exam date (minimum: tomorrow)"}
+function updateDateDisplay(){const di=document.getElementById("examDate"),ds=document.getElementById("dateDisplay");if(di.value){const d=new Date(di.value+'T00:00:00');ds.innerHTML='📅 Selected: <strong>'+d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'</strong>';ds.style.color="#27ae60"}else{ds.innerHTML="⚠️ Please select your exam date (minimum: tomorrow)";ds.style.color="#e74c3c"}}
+function backToSubjects(){document.getElementById("step3").classList.add("hidden");document.getElementById("step1").classList.remove("hidden")}
+function backToExam(){document.getElementById("step4").classList.add("hidden");document.getElementById("step3").classList.remove("hidden")}
+function generatePlan(){const ed=document.getElementById("examDate").value,hpd=parseInt(document.getElementById("dailyHours").value);if(!ed){alert("⚠️ Please select an exam date first!");return}const t=new Date();t.setHours(0,0,0,0);const e=new Date(ed+'T00:00:00');e.setHours(0,0,0,0);const d=Math.ceil((e-t)/(1000*3600*24));if(d<=0){alert("⚠️ Exam date must be at least tomorrow!");return}document.getElementById("step3").classList.add("hidden");document.getElementById("step4").classList.remove("hidden");const tt=d*hpd,tm=syllabus.reduce(function(s,c){return s+c.marks},0);let w=[],sm=0;syllabus.forEach(function(c){const ur=ratings[c.sub][c.name]||4,st=ur/7,wt=(c.marks/tm)*(1-st);w.push(wt);sm+=wt});let ch=syllabus.map(function(c,i){return{sub:c.sub,name:c.name,marks:c.marks,rating:ratings[c.sub][c.name]||4,hrs:(tt*w[i])/sm}});studyPlan=[];let cd=new Date();cd.setHours(0,0,0,0);cd.setDate(cd.getDate()+1);let rm=hpd;ch.forEach(function(c){let h=c.hrs;while(h>0){if(rm===0||rm<0.1){cd=new Date(cd);cd.setDate(cd.getDate()+1);rm=hpd}let u=Math.min(rm,h);studyPlan.push({date:cd.toDateString(),sub:c.sub,name:c.name,marks:c.marks,rating:c.rating,hrs:u});h-=u;rm-=u}});const th=studyPlan.reduce(function(s,p){return s+p.hrs},0),ud=new Set(studyPlan.map(function(p){return p.date})).size;document.getElementById("summaryBox").innerHTML='<div class="summary-grid"><div class="summary-item"><div>Days Until Exam</div><strong>'+d+'</strong></div><div class="summary-item"><div>Total Chapters</div><strong>'+syllabus.length+'</strong></div><div class="summary-item"><div>Study Days Needed</div><strong>'+ud+'</strong></div><div class="summary-item"><div>Total Study Hours</div><strong>'+formatHours(th)+'</strong></div></div><p style="margin-top:15px;text-align:center">'+(ud<=d?'✅ Perfect! You have '+(d-ud)+' buffer days for revision':'⚠️ Tight schedule! Focus and stay consistent')+'</p>';let tb='<table><thead><tr><th>Date</th><th>Subject</th><th>Chapter</th><th>Your Rating</th><th>NEET Marks</th><th>Study Hours</th></tr></thead><tbody>';studyPlan.forEach(function(p){tb+='<tr><td>'+p.date+'</td><td>'+p.sub+'</td><td>'+p.name+'</td><td>'+getRatingLabel(p.rating)+'</td><td>'+p.marks+'</td><td>'+formatHours(p.hrs)+'</td></tr>'});tb+='</tbody></table>';document.getElementById("output").innerHTML=tb}
+function downloadPDF(){const{jsPDF}=window.jspdf,doc=new jsPDF();doc.setFontSize(18);doc.setFont(undefined,'bold');doc.text("NEET Smart Study Plan 2026",105,20,{align:'center'});doc.setFontSize(11);doc.setFont(undefined,'normal');const ed=document.getElementById("examDate").value,dh=document.getElementById("dailyHours").value,ud=new Set(studyPlan.map(p=>p.date)).size;doc.text("Exam Date: "+ed,20,32);doc.text("Daily Study Hours: "+dh,20,38);doc.text("Total Study Days: "+ud,20,44);doc.text("Total Chapters: "+syllabus.length,20,50);doc.setFontSize(9);let y=62;doc.setFillColor(26,188,156);doc.rect(15,y-5,180,8,'F');doc.setTextColor(255,255,255);doc.setFont(undefined,'bold');doc.text("Date",17,y);doc.text("Subject",55,y);doc.text("Chapter",85,y);doc.text("Rating",150,y);doc.text("Hours",175,y);y+=7;doc.setTextColor(0,0,0);doc.setFont(undefined,'normal');studyPlan.forEach((p,i)=>{if(y>275){doc.addPage();y=20;doc.setFillColor(26,188,156);doc.rect(15,y-5,180,8,'F');doc.setTextColor(255,255,255);doc.setFont(undefined,'bold');doc.text("Date",17,y);doc.text("Subject",55,y);doc.text("Chapter",85,y);doc.text("Rating",150,y);doc.text("Hours",175,y);y+=7;doc.setTextColor(0,0,0);doc.setFont(undefined,'normal')}if(i%2===0){doc.setFillColor(249,249,249);doc.rect(15,y-5,180,7,'F')}const ds=p.date.substring(4),cn=p.name.length>22?p.name.substring(0,22)+'...':p.name;doc.text(ds,17,y);doc.text(p.sub,55,y);doc.text(cn,85,y);doc.text(getRatingLabel(p.rating),150,y);doc.text(formatHours(p.hrs),177,y);y+=7});doc.setFontSize(8);doc.setTextColor(128,128,128);const pc=doc.internal.pages.length-1;for(let i=1;i<=pc;i++){doc.setPage(i);doc.text("Generated on: "+new Date().toLocaleDateString('en-IN')+" | Page "+i+" of "+pc,105,290,{align:'center'})}doc.save("NEET-Study-Plan-2026.pdf");alert("PDF downloaded successfully! 📄")}
+function resetAll(){if(confirm("Are you sure? This will delete all your ratings.")){ratings={};completedSubjects={};visitedSubjects={};localStorage.removeItem('neetRatings');localStorage.removeItem('neetCompleted');localStorage.removeItem('neetVisited');location.reload()}}
+loadData();
+</script>
+</body>
+</html>
